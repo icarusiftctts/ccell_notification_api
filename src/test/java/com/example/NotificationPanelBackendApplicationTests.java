@@ -1,9 +1,10 @@
-package com.example.notification_panel_backend; // ✅ Corrected spelling
+package com.example;
+
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
-@SpringBootTest
+@SpringBootTest(classes = NotificationPanelBackendApplication.class)
 class NotificationPanelBackendApplicationTests {
 
 	@Test
