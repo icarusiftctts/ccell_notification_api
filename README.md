@@ -1,96 +1,79 @@
-
 # C-Cell Notification API
 
-A Spring Boot-based notification management system designed to deliver push notifications to mobile and web clients using Firebase Cloud Messaging (FCM). This API serves the C-Cell (Entrepreneurship Cell) application ecosystem at LNMIIT.
+[![CI](https://github.com/icarusiftctts/ccell_notification_api/actions/workflows/ci.yml/badge.svg)](https://github.com/icarusiftctts/ccell_notification_api/actions/workflows/ci.yml)
 
-**Repository**: [`icarusiftctts/ccell_notification_api`](https://github.com/icarusiftctts/ccell_notification_api)  
-**Language**: Java | **Framework**: Spring Boot 3.5.3 | **Last Updated**: April 2026
+The push notification backend for the **LNMIIT Counselling Cell (C-Cell) app**, which helps students find their way around campus life. Coordinators post an announcement once, and it reaches students on Android and the web.
 
----
+Built with Java 21, Spring Boot 3.5, MySQL and Firebase Cloud Messaging. The Flutter app lives in [ccell2026/ccell](https://github.com/ccell2026/ccell).
 
-## 📋 Overview
+## What it does
 
-The C-Cell Notification API is a robust backend service that:
-- **Manages FCM tokens** from authenticated users and guest clients
-- **Sends push notifications** to single users, topics, or broadcast to all users
-- **Stores notification history** for audit and retrieval purposes
-- **Authenticates senders** through email whitelisting
-- **Supports topic-based subscriptions** for segmented messaging
-- **Handles guest/anonymous users** with guest token tracking
+- Sends a notification to everyone, or only to subscribers of a topic
+- Keeps a history of notifications that the app can show later
+- Registers devices for signed-in users and guests, and links a guest's device to their account after login
+- Sends in batches of 500, the FCM limit
+- Reaches mobile clients through native FCM topics, and web clients through subscriptions stored in MySQL
 
-This API enables real-time communication between the C-Cell organization and app users, facilitating announcements, event notifications, and time-sensitive updates.
+```mermaid
+flowchart LR
+    A[Coordinator] -->|POST /api/notifications| B[Spring Boot API]
+    B --> C[(MySQL)]
+    B --> D[Firebase Cloud Messaging]
+    D --> E[Android app]
+    D --> F[Web app]
+```
 
----
+## API
 
-## 🏗️ Architecture
+| Method | Route | Purpose |
+|---|---|---|
+| `GET` | `/api/notifications` | Notification history |
+| `POST` | `/api/notifications` | Save and send a notification (approved senders only) |
+| `POST` | `/api/notifications/register-token` | Register a device token |
+| `POST` | `/api/notifications/subscribe-topic` | Subscribe a device to a topic |
+| `DELETE` | `/api/notifications/unsubscribe-topic` | Unsubscribe a device from a topic |
+| `POST` | `/api/notifications/merge-user` | Link a guest's devices to an account |
+| `GET` | `/health`, `/ping` | Health checks |
 
-### Technology Stack
-- **Runtime**: Java 21
-- **Framework**: Spring Boot 3.5.3 (LTS)
-- **Database**: MySQL
-- **Authentication**: Firebase Admin SDK (v9.5.0)
-- **Messaging**: Firebase Cloud Messaging (FCM)
-- **Build Tool**: Maven 3.9.6
-- **Containerization**: Docker (Alpine + Maven multi-stage build)
+## Run it locally
 
-### Core Components
+You need Java 21, Maven, MySQL 8 and a Firebase service account.
 
-#### **1. Models**
-- **FCMToken**: Stores device tokens linked to users/guests with timestamps
-  - Indexed on `userId` for optimized lookups
-  - Tracks `isGuest` flag to distinguish authenticated vs. anonymous users
-  - Automatic timestamp management via `createdAt` and `updatedAt`
+```bash
+git clone https://github.com/icarusiftctts/ccell_notification_api.git
+cd ccell_notification_api
 
-- **Notification**: Represents posted notifications
-  - Stores title, message, sender info, target topic
-  - TEXT field for large message bodies
-  - Audit timestamps: `datePosted`, `createdAt`
+export SPRING_DATASOURCE_URL=jdbc:mysql://localhost:3306/notification_db
+export SPRING_DATASOURCE_USERNAME=your_user
+export SPRING_DATASOURCE_PASSWORD=your_password
+export FIREBASE_CONFIG_BASE64=$(base64 -w0 service-account.json)
 
-- **TopicSubscription**: Maps tokens to topics for segmented messaging
-  - Enables users to opt-in/out of specific notification categories
-  - Composite primary key: token + topic
+mvn spring-boot:run
+```
 
-#### **2. Services**
-- **FCMService**: Core notification delivery logic
-  - `sendPushAll()`: Broadcasts to all registered tokens
-  - `sendToTopic()`: Topic-based delivery with hybrid support (native FCM + web token tracking)
-  - `sendBatchedPushes()`: Handles batching for scalability (max 500 tokens per batch)
+The app checks that all four variables are set before it starts. It does not create the database tables (`ddl-auto=none`), so create the schema first. Never commit the service account file.
 
-- **AuthService**: Access control
-  - Manages whitelist of approved sender email addresses
-  - Email-based authorization checks via `X-User-Email` header
+### Docker
 
-#### **3. Controllers**
-- **NotificationController** (`/api/notifications`)
-  - POST: Create and broadcast notifications (requires `X-User-Email` header)
-  - GET: Retrieve all notifications
-  - POST `/register-token`: Register FCM tokens
-  - GET `/is-authorized`: Check user authorization
-  - GET `/approved-senders`: List authorized senders
+```bash
+docker build -t ccell-notification-api .
+docker run -p 8080:8080 --env-file .env ccell-notification-api
+```
 
-- **TokenRequestController** (`/api/tokens`)
-  - POST `/register`: Register device tokens
+`render.yaml` describes the Render deployment.
 
-- **HealthController** (`/`, `/health`, `/ping`)
-  - Liveness and readiness probes for orchestration
+## Project layout
 
-#### **4. DTOs**
-- **TokenRegistrationRequest**: Payload for token registration (token, userId, isGuest flag)
-- **TopicSubscriptionRequest**: Payload for topic subscription management
+```
+src/main/java/com/example/
+├── controller/   REST endpoints and health checks
+├── service/      FCM delivery, sender approval, Firebase setup
+├── repository/   Spring Data JPA repositories
+├── model/        Notification, FCMToken, TopicSubscription
+├── dto/          Request bodies
+└── config/       CORS
+```
 
----
+## Author
 
-## 🚀 Quick Start
-
-### Prerequisites
-- Java 21 JDK
-- Maven 3.9+
-- MySQL 8.0+
-- Firebase Admin SDK credentials (JSON key file)
-
-### Local Development
-
-1. **Clone the repository**
-   ```bash
-   git clone https://github.com/icarusiftctts/ccell_notification_api.git
-   cd ccell_notification_api
+[Praneel Dev](https://github.com/icarusiftctts)
