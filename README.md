@@ -74,6 +74,10 @@ src/main/java/com/example/
 └── config/       CORS
 ```
 
+## License
+
+[MIT](LICENSE)
+
 ## Author
 
 [Praneel Dev](https://github.com/icarusiftctts)
