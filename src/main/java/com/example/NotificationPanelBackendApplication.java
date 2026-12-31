@@ -13,7 +13,7 @@
         public static void main(String[] args) {
             System.out.println("🚀 Starting Spring Boot Application...");
             try {
-                // modified by cursor - added comprehensive startup logging for debugging
+                // added comprehensive startup logging for debugging
                 System.out.println("📊 Active Profile: " + System.getenv("SPRING_PROFILES_ACTIVE"));
                 System.out.println("🌐 Port: " + System.getenv("PORT"));
                 System.out.println("️ Database URL: " + (System.getenv("SPRING_DATASOURCE_URL") != null ? "Set" : "Not Set"));
@@ -21,7 +21,7 @@
                 System.out.println(" Database Username: " + (System.getenv("SPRING_DATASOURCE_USERNAME") != null ? "Set" : "Not Set"));
                 System.out.println(" Database Password: " + (System.getenv("SPRING_DATASOURCE_PASSWORD") != null ? "Set" : "Not Set"));
                 
-                // modified by cursor - validate required environment variables
+                // validate required environment variables
                 validateEnvironmentVariables();
                 
             SpringApplication.run(NotificationPanelBackendApplication.class, args);
@@ -35,7 +35,7 @@
             }
         }
 
-        // modified by cursor - added environment validation
+        // added environment validation
         private static void validateEnvironmentVariables() {
             String[] requiredVars = {
                 "SPRING_DATASOURCE_URL",
@@ -55,7 +55,7 @@
 
         @PostConstruct
         public void init() {
-            // modified by cursor - Setting Spring Boot default timezone to IST
+            // Setting Spring Boot default timezone to IST
             TimeZone.setDefault(TimeZone.getTimeZone("Asia/Kolkata"));
             System.out.println("⏰ Timezone set to Asia/Kolkata");
         }

@@ -21,7 +21,7 @@ public class FirebaseConfig {
 
         if (base64Config != null && !base64Config.trim().isEmpty()) {
             try {
-                // modified by cursor - better error handling for Firebase config
+                // better error handling for Firebase config
                 byte[] decoded = Base64.getDecoder().decode(base64Config);
                 serviceAccount = new ByteArrayInputStream(decoded);
                 System.out.println("🔐 Loaded Firebase credentials from environment variable");
@@ -30,7 +30,7 @@ public class FirebaseConfig {
                 throw new IllegalStateException("Invalid FIREBASE_CONFIG_BASE64 format", e);
             }
         } else {
-            // modified by cursor - better error handling for missing Firebase config
+            // better error handling for missing Firebase config
             System.err.println("❌ FIREBASE_CONFIG_BASE64 environment variable is required");
             System.err.println("Please set FIREBASE_CONFIG_BASE64 in your Render environment variables");
             throw new IllegalStateException("FIREBASE_CONFIG_BASE64 environment variable is required for deployment");
@@ -41,7 +41,7 @@ public class FirebaseConfig {
                     .setCredentials(GoogleCredentials.fromStream(serviceAccount))
                     .build();
 
-            // modified by cursor - Prevent duplicate FirebaseApp initialization
+            // Prevent duplicate FirebaseApp initialization
             FirebaseApp firebaseApp = FirebaseApp.getApps().isEmpty()
                     ? FirebaseApp.initializeApp(options)
                     : FirebaseApp.getInstance();

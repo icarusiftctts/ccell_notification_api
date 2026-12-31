@@ -19,7 +19,6 @@ public class TokenRequestController {
 
     @PostMapping("/register")
     public ResponseEntity<String> registerToken(@RequestBody TokenRequest request) {
-        System.out.println("📥 Received TokenRequest: " + request.getUserId() + " - " + request.getToken());
 
         if (request.getUserId() == null || request.getUserId().trim().isEmpty()
                 || request.getToken() == null || request.getToken().trim().isEmpty()) {

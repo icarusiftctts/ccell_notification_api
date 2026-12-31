@@ -9,7 +9,7 @@ COPY . .
 
 RUN chmod +x mvnw
 
-# modified by cursor - Build the project and skip tests
+# Build the project and skip tests
 RUN ./mvnw clean install -DskipTests
 
 # Use a lightweight JDK 21 image to run the jar
@@ -24,10 +24,10 @@ WORKDIR /app
 # Copy the built jar from the builder stage
 COPY --from=build /app/target/*.jar app.jar
 
-# modified by cursor - Expose the application port
+# Expose the application port
 EXPOSE 8080
 
-# modified by cursor - Run the application with proper JVM options and health check
+# Run the application with proper JVM options and health check
 HEALTHCHECK --interval=30s --timeout=3s --start-period=60s --retries=3 \
   CMD wget --no-verbose --tries=1 --spider http://localhost:8080/health || exit 1
 
